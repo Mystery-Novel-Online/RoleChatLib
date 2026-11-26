@@ -29,6 +29,10 @@ ActorOutfit::ActorOutfit(const std::string &character, const std::string &outfit
 
     m_showname = jsonData.value("showname", "");
 
+    if(jsonData.contains("offsets")) {
+      m_offsetAlignment = {"", jsonData["offsets"].value("vertical", 0), jsonData["offsets"].value("scale", 1000), jsonData["offsets"].value("horizontal", 0)};
+    }
+
     if(jsonData.contains("default_rules")) {
       m_defaultImage = jsonData["default_rules"].value("image", "");
       m_defaultOutfit = jsonData["default_rules"].value("outfit", "");
@@ -110,8 +114,15 @@ void ActorOutfit::readEmotes(const JsonData& data, const std::list<std::string>&
           std::string defaultImage = m_defaultImage;
           std::string defaultOutfit = m_defaultOutfit;
 
+          ActorScalingPreset scalingPreset = m_offsetAlignment;
+
           m_defaultImage = emoteData.value("image", m_defaultImage);
           m_defaultOutfit = emoteData.value("outfit", m_defaultOutfit);
+          if(emoteData.contains("offsets")) {
+            m_offsetAlignment.horizontalAlign = emoteData["offsets"].value("horizontal", scalingPreset.horizontalAlign);
+            m_offsetAlignment.verticalAlign = emoteData["offsets"].value("vertical", scalingPreset.verticalAlign);
+            m_offsetAlignment.scale = emoteData["offsets"].value("scale", scalingPreset.scale);
+          }
           std::list<std::string> groupVariations = {};
 
           if (emoteData.contains("variations") && emoteData["variations"].is_array())
@@ -129,6 +140,7 @@ void ActorOutfit::readEmotes(const JsonData& data, const std::list<std::string>&
 
           m_defaultImage = defaultImage;
           m_defaultOutfit = defaultOutfit;
+          m_offsetAlignment = scalingPreset;
           continue;
         }
 
@@ -159,10 +171,19 @@ void ActorOutfit::readEmotes(const JsonData& data, const std::list<std::string>&
         emote.comment       = emoteName;
         emote.sequence      = sequenceFile;
         emote.anim          = animName.empty() ? "" : outfitPath + animName;
-        if(m_defaultImage.empty())
+        emote.scalingSettings = m_offsetAlignment;
+
+        if(emoteData.contains("offsets")) {
+          emote.scalingSettings.horizontalAlign = emoteData["offsets"].value("horizontal", m_offsetAlignment.horizontalAlign);
+          emote.scalingSettings.verticalAlign = emoteData["offsets"].value("vertical", m_offsetAlignment.verticalAlign);
+          emote.scalingSettings.scale = emoteData["offsets"].value("scale", m_offsetAlignment.scale);
+        }
+        if(m_defaultImage.empty()) {
           emote.dialog        = outfitPath + emoteName;
-        else
+        }
+        else {
           emote.dialog        = outfitPath + m_defaultImage;
+        }
 
 
         if (emoteData.contains("image")) {

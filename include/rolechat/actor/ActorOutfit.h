@@ -3,6 +3,7 @@
 #include <string>
 #include "rolechat/actor/ActorEmote.h"
 #include "rolechat/util/JsonUtils.h"
+#include "rolechat/actor/ActorScalingPreset.h"
 
 namespace rolechat::actor {
 using namespace rolechat::JsonUtils;
@@ -13,6 +14,8 @@ public:
 
     void setShowname(const std::string& showname) { m_showname = showname;};
     std::string showname() { return m_showname;};
+
+    ActorScalingPreset& outfitOffset() { return m_offsetAlignment; }
 
     std::optional<std::string>& position();
 
@@ -38,6 +41,8 @@ private:
 
     std::vector<ActorEmote> m_emotes = {};
     std::vector<ActorLayer> m_layers = {};
+
+    ActorScalingPreset m_offsetAlignment = {};
 };
 
 } 

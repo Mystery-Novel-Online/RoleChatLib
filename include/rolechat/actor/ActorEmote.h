@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "rolechat/actor/ActorLayer.h"
+#include "rolechat/actor/ActorScalingPreset.h"
 
 struct ActorEmote
 {
@@ -20,4 +21,5 @@ struct ActorEmote
     std::string outfitName = "";
     std::string emoteName = "";
     std::vector<ActorLayer> emoteOverlays = {};
+    rolechat::actor::ActorScalingPreset scalingSettings = {};
 };
